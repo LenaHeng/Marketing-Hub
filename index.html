@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Weekly · Director View</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1a1a2e;--rose:#e8507a;--teal:#2d9b8a;--amber:#e8973a;
+    --surface:#fff;--ground:#f7f5f2;--border:#ece8e2;--muted:#8a8390;
+    --serif:'DM Serif Display',Georgia,serif;--sans:'DM Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--sans);background:var(--ground);color:var(--ink);min-height:100vh;}
+  .header{background:var(--ink);padding:22px 36px;display:flex;align-items:center;justify-content:space-between;}
+  .eyebrow{font-size:10px;color:var(--rose);letter-spacing:4px;text-transform:uppercase;margin-bottom:4px;}
+  .header h1{font-family:var(--serif);font-size:21px;color:#fff;font-weight:400;}
+  .header-badge{background:#ffffff12;border:1px solid #ffffff20;border-radius:20px;padding:6px 16px;font-size:11px;color:#ffffffaa;}
+  .tabs{background:#fff;border-bottom:1px solid var(--border);display:flex;padding:0 36px;overflow-x:auto;}
+  .tab{background:none;border:none;border-bottom:2.5px solid transparent;color:var(--muted);padding:13px 18px;font-size:12px;font-family:var(--sans);font-weight:500;cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+  .tab.active{color:var(--ink);border-bottom-color:var(--rose);}
+  .content{padding:28px 36px;max-width:880px;margin:0 auto;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-bottom:16px;box-shadow:0 1px 6px rgba(0,0,0,.04);}
+  .card-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;font-weight:600;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;font-weight:600;}
+  input,textarea,select{width:100%;background:var(--ground);border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--ink);font-family:var(--sans);outline:none;transition:border .2s;}
+  input:focus,textarea:focus,select:focus{border-color:var(--rose);background:#fff;}
+  textarea{resize:vertical;line-height:1.75;}
+  .btn-primary{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:11px 26px;font-size:13px;font-family:var(--sans);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary:hover{opacity:.85;}
+  .btn-primary:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;}
+  .btn-ghost{background:none;border:1.5px solid var(--border);border-radius:8px;padding:10px 18px;font-size:13px;font-family:var(--sans);color:var(--muted);cursor:pointer;}
+  .chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
+  .action-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--ground);border-radius:10px;margin-bottom:8px;border:1px solid var(--border);}
+  .avatar-sm{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;margin-top:1px;}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 20px;text-align:center;}
+  .kpi-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+  .kpi-value{font-family:var(--serif);font-size:26px;color:var(--ink);}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .empty{text-align:center;padding:60px 20px;color:var(--muted);}
+  .empty-icon{font-size:38px;margin-bottom:12px;}
+  .empty-title{font-family:var(--serif);font-size:18px;color:var(--ink);margin-bottom:6px;}
+  .empty-sub{font-size:13px;margin-bottom:20px;line-height:1.6;}
+  .history-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:10px;cursor:pointer;transition:all .2s;}
+  .history-item:hover{border-color:var(--rose);box-shadow:0 2px 12px rgba(232,80,122,.08);}
+  .tip-box{background:var(--ground);border:1px dashed var(--border);border-radius:10px;padding:14px 18px;margin-bottom:16px;}
+  .tip-row{font-size:12px;color:var(--muted);padding:4px 0 4px 14px;border-left:2px solid var(--border);margin-bottom:5px;line-height:1.5;}
+  .sheet-block{background:var(--ground);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:10px;}
+  .col-pill{display:inline-block;background:#fff;border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:11px;color:var(--ink);margin:3px;}
+  .prompt-box{background:var(--ink);color:#8ab0c8;border-radius:10px;padding:16px 18px;font-family:'Courier New',monospace;font-size:11px;line-height:1.9;white-space:pre-wrap;margin-top:12px;}
+  .campaign-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 16px;border-top-width:3px;}
+  .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+  .acc-row{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:8px;margin-bottom:6px;border:1px solid var(--border);font-size:12px;}
+  .flex{display:flex;} .gap-10{gap:10px;} .mt-8{margin-top:8px;} .mt-12{margin-top:12px;} .mt-16{margin-top:16px;} .hidden{display:none;}
+  @media(max-width:600px){.header{padding:18px 20px;}.content{padding:20px 16px;}.tabs{padding:0 12px;}.grid-3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="eyebrow">Director View · Marketing Team</div>
+    <h1>Aisha & Wee Kee · Weekly Hub</h1>
+  </div>
+  <div class="header-badge" id="week-badge">—</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('record',this)">📋 Paste Transcript</button>
+  <button class="tab" onclick="showTab('summary',this)">✅ Actions & Summary</button>
+  <button class="tab" onclick="showTab('campaigns',this)">📊 Campaigns</button>
+  <button class="tab" onclick="showTab('sheet',this)">🔗 Sheet & Prompt</button>
+  <button class="tab" onclick="showTab('history',this)">🗂 History</button>
+</div>
+
+<!-- PASTE TRANSCRIPT -->
+<div id="tab-record" class="content">
+  <div class="tip-box">
+    <div style="font-size:10px;color:var(--rose);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;font-weight:600;">Director's 3-Step Workflow</div>
+    <div class="tip-row">1. Otter emails you the transcript after the meeting — open it</div>
+    <div class="tip-row">2. In Otter: click <strong>Export → Text Transcript</strong> (not the summary — transcript has more detail)</div>
+    <div class="tip-row">3. Paste below + paste last week's actions → click Generate → copy rows to Google Sheet</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Meeting Info</div>
+    <div class="flex gap-10">
+      <div class="field" style="flex:1;"><label>Date</label><input type="date" id="meeting-date"></div>
+      <div class="field" style="flex:1;"><label>Week</label><input type="text" id="week-label" readonly style="color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <div class="card" style="border-left:4px solid var(--rose);">
+    <div class="card-label">Otter Full Transcript</div>
+    <div class="field">
+      <label>Paste here — timestamps and speaker labels included</label>
+      <textarea id="transcript" rows="13" placeholder="Paste the Otter transcript here. It will look something like this:
+
+Aisha  00:01
+So this week I got the Raya campaign live. We hit 3,400 reach on Instagram in the first day.
+
+Wee Kee  00:45
+My side, I sent the email newsletter to 2,800 subscribers. Open rate was 22%.
+
+Aisha  01:20
+I'm still waiting for Ahmad's approval on the event budget — that's blocking me.
+
+Wee Kee  02:10
+Next week I want to finish the Q3 content calendar. I'll target Monday.
+
+Claude will clean up the transcript and extract everything accurately."></textarea>
+    </div>
+  </div>
+
+  <div class="card" style="border-left:4px solid var(--teal);">
+    <div class="card-label">Last Week's Action Items <span style="font-size:10px;color:var(--muted);font-weight:400;letter-spacing:0;">(paste from Sheet 1 — for accountability check)</span></div>
+    <div class="field">
+      <label>What did Aisha and Wee Kee commit to last week?</label>
+      <textarea id="last-actions" rows="4" placeholder="Paste last week's action items from your Google Sheet. Example:
+
+- Aisha: Launch Raya campaign by Thursday · High
+- Wee Kee: Send email newsletter, target 2,500 reach · Medium
+- Both: Draft Q3 content calendar
+
+Leave empty if this is the first meeting."></textarea>
+    </div>
+  </div>
+
+  <div id="record-error" class="hidden" style="padding:12px 16px;background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;color:#dc2626;font-size:13px;margin-bottom:14px;"></div>
+
+  <div class="flex gap-10">
+    <button class="btn-primary" id="process-btn" onclick="processWithAI()">
+      <span id="btn-spinner" class="spinner hidden"></span>
+      <span id="btn-text">Generate Summary & Actions →</span>
+    </button>
+    <button class="btn-ghost" onclick="clearAll()">Clear</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="tab-summary" class="content hidden">
+  <div id="summary-empty" class="empty">
+    <div class="empty-icon">✅</div>
+    <div class="empty-title">No summary yet</div>
+    <div class="empty-sub">Paste the Otter transcript in the first tab and click Generate.</div>
+    <button class="btn-primary" onclick="showTabById('record')">← Go to Paste Transcript</button>
+  </div>
+  <div id="summary-content" class="hidden"></div>
+</div>
+
+<!-- CAMPAIGNS -->
+<div id="tab-campaigns" class="content hidden">
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="kpi"><div class="kpi-label">Active</div><div class="kpi-value" id="kpi-active">0</div></div>
+    <div class="kpi"><div class="kpi-label">Completed</div><div class="kpi-value" id="kpi-done">0</div></div>
+    <div class="kpi"><div class="kpi-label">Total</div><div class="kpi-value" id="kpi-total">0</div></div>
+  </div>
+  <div id="campaign-list"></div>
+  <div id="add-form" class="card hidden" style="border-left:4px solid var(--teal);margin-top:12px;">
+    <div class="card-label">Add Campaign Manually</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="field"><label>Campaign Name</label><input id="c-name" placeholder="e.g. Hari Raya Email Blast"></div>
+      <div class="field"><label>Owner</label><select id="c-owner"><option>Aisha</option><option>Wee Kee</option><option>Both</option></select></div>
+      <div class="field"><label>Type</label><select id="c-type"><option>Social Media</option><option>Email</option><option>Event</option><option>Content</option><option>Paid Ads</option><option>PR</option><option>Other</option></select></div>
+      <div class="field"><label>Status</label><select id="c-status"><option>Planning</option><option>In Progress</option><option>Live</option><option>Review</option><option>Completed</option><option>On Hold</option></select></div>
+      <div class="field"><label>Due Date</label><input type="date" id="c-due"></div>
+      <div class="field"><label>Budget (MYR)</label><input type="number" id="c-budget" placeholder="0"></div>
+    </div>
+    <div class="field"><label>Next Step / Notes</label><textarea id="c-notes" rows="2"></textarea></div>
+    <div class="flex gap-10 mt-8">
+      <button class="btn-primary" onclick="addCampaign()">Add Campaign</button>
+      <button class="btn-ghost" onclick="document.getElementById('add-form').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+  <button class="btn-ghost mt-12" style="border-style:dashed;" onclick="document.getElementById('add-form').classList.remove('hidden')">+ Add Campaign Manually</button>
+</div>
+
+<!-- SHEET & PROMPT -->
+<div id="tab-sheet" class="content hidden">
+  <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.7;">3 tabs in Google Sheet. Share with team and director. After each meeting, copy the AI rows directly in — no manual formatting needed.</p>
+
+  <div class="sheet-block" style="border-left:4px solid var(--rose);">
+    <div style="font-size:12px;font-weight:600;color:var(--rose);margin-bottom:8px;">Sheet 1 · Weekly Action Items</div>
+    <div><span class="col-pill">Week</span><span class="col-pill">Date</span><span class="col-pill">Owner</span><span class="col-pill">Action</span><span class="col-pill">Priority</span><span class="col-pill">Due</span><span class="col-pill">Status</span><span class="col-pill">Delivered?</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;">✏ Director marks Delivered? as Yes / No / Partial at next meeting by comparing to transcript</div>
+  </div>
+
+  <div class="sheet-block" style="border-left:4px solid var(--teal);">
+    <div style="font-size:12px;font-weight:600;color:var(--teal);margin-bottom:8px;">Sheet 2 · Campaign Tracker</div>
+    <div><span class="col-pill">Week</span><span class="col-pill">Campaign</span><span class="col-pill">Owner</span><span class="col-pill">Type</span><span class="col-pill">Status</span><span class="col-pill">Budget (MYR)</span><span class="col-pill">Due</span><span class="col-pill">Result / Notes</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;">📋 Running history — every week's campaign status is logged, not overwritten</div>
+  </div>
+
+  <div class="sheet-block" style="border-left:4px solid var(--amber);">
+    <div style="font-size:12px;font-weight:600;color:var(--amber);margin-bottom:8px;">Sheet 3 · Director Log</div>
+    <div><span class="col-pill">Week</span><span class="col-pill">Summary</span><span class="col-pill">Wins</span><span class="col-pill">Blockers</span><span class="col-pill">Flags</span><span class="col-pill">Mood</span></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:10px;">📤 Team can read this — 2 minute update, no meeting needed for simple weeks</div>
+  </div>
+
+  <div class="card mt-16" style="background:var(--ink);border:none;">
+    <div style="font-size:10px;color:var(--rose);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;">Standalone Claude Prompt — Use If Not Opening This Tool</div>
+    <div class="prompt-box">Here is the Otter transcript from Aisha and Wee Kee's weekly marketing meeting:
+
+[PASTE OTTER TRANSCRIPT]
+
+Last week's action items were:
+[PASTE FROM SHEET 1]
+
+Please:
+1. Check each last-week action — Delivered / Missed / Partial
+2. Extract new action items with owner (Aisha or Wee Kee), priority, due date
+3. List campaign updates with type and status
+4. Write a 2-sentence director summary
+5. Flag anything needing director decision or approval
+6. Rate team mood: Good / Neutral / Needs Attention</div>
+  </div>
+
+  <div class="card mt-16" style="border-left:4px solid var(--teal);">
+    <div class="card-label">How to Embed in Google Sites</div>
+    <ol style="font-size:13px;color:var(--muted);line-height:2.4;padding-left:18px;">
+      <li>Upload this HTML file to <strong style="color:var(--ink);">Google Drive</strong></li>
+      <li>Right-click → <strong style="color:var(--ink);">Share → Anyone with link → Viewer</strong></li>
+      <li>Open the file in browser → copy the URL</li>
+      <li>In Google Sites → Insert → <strong style="color:var(--ink);">Embed → paste URL → resize to full width</strong></li>
+    </ol>
+    <div style="margin-top:10px;font-size:12px;color:var(--muted);">💡 Tip: set the embed height to at least 700px so all tabs are visible without scrolling.</div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div id="tab-history" class="content hidden">
+  <div id="history-empty" class="empty">
+    <div class="empty-icon">🗂</div>
+    <div class="empty-title">No history yet</div>
+    <div class="empty-sub">Each processed meeting is saved here. Click any week to view its full summary.</div>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<script>
+const S={result:null,campaigns:[],history:[]};
+const OC={Aisha:'#e8507a','Wee Kee':'#2d9b8a',Both:'#6366f1',Team:'#6366f1'};
+const PC={High:'#dc2626',Medium:'#d97706',Low:'#65a30d'};
+const MC={Good:'#16a34a',Neutral:'#ca8a04','Needs Attention':'#dc2626'};
+const SC={Planning:'#94a3b8','In Progress':'#60a5fa',Live:'#22c55e',Review:'#a78bfa',Completed:'#16a34a','On Hold':'#f59e0b'};
+
+window.onload=()=>{
+  const t=new Date();
+  document.getElementById('meeting-date').value=t.toISOString().split('T')[0];
+  const w=Math.ceil((((t-new Date(t.getFullYear(),0,1))/86400000)+new Date(t.getFullYear(),0,1).getDay()+1)/7);
+  const wl=`Week ${w}, ${t.toLocaleDateString('en-MY',{month:'long',year:'numeric'})}`;
+  document.getElementById('week-label').value=wl;
+  document.getElementById('week-badge').textContent=wl;
+  renderCampaigns();
+};
+
+function showTab(id,el){
+  document.querySelectorAll('.content').forEach(e=>e.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.remove('hidden');
+  if(el) el.classList.add('active');
+}
+function showTabById(id){
+  document.querySelectorAll('.content').forEach(e=>e.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.remove('hidden');
+  document.querySelectorAll('.tab')[0].classList.add('active');
+}
+function clearAll(){['transcript','last-actions'].forEach(id=>document.getElementById(id).value='');hideError();}
+
+async function processWithAI(){
+  const transcript=document.getElementById('transcript').value.trim();
+  const lastActions=document.getElementById('last-actions').value.trim();
+  const date=document.getElementById('meeting-date').value;
+  const weekLabel=document.getElementById('week-label').value;
+  if(!transcript){showError('Please paste the Otter transcript first.');return;}
+  const btn=document.getElementById('process-btn');
+  btn.disabled=true;
+  document.getElementById('btn-spinner').classList.remove('hidden');
+  document.getElementById('btn-text').textContent='Analysing transcript...';
+  hideError();
+
+  const prompt=`You are a marketing operations assistant reviewing a weekly Otter.ai transcript for a 2-person Malaysia marketing team: Aisha and Wee Kee. Their director is reviewing this. Speaker names and timestamps appear in the transcript (e.g. "Aisha 00:01"). Extract everything accurately — do not miss campaign names, numbers, or blockers.
+
+Meeting: ${date} (${weekLabel})
+
+OTTER TRANSCRIPT:
+${transcript}
+
+${lastActions?`LAST WEEK ACTIONS TO CHECK:\n${lastActions}`:'No previous actions provided.'}
+
+Return ONLY valid JSON, no markdown:
+{
+  "meeting_date":"${date}",
+  "week_label":"${weekLabel}",
+  "one_line_summary":"2-sentence director-level summary",
+  "accountability":[{"action":"what was promised","owner":"Aisha or Wee Kee or Both","status":"Delivered|Missed|Partial|Unknown","note":"brief evidence from transcript"}],
+  "action_items":[{"owner":"Aisha or Wee Kee or Both","action":"specific action","priority":"High|Medium|Low","due":"by when"}],
+  "campaign_updates":[{"name":"campaign name","owner":"Aisha or Wee Kee or Both","type":"Social Media|Email|Event|Content|Paid Ads|PR|Other","status":"Planning|In Progress|Live|Review|Completed|On Hold","budget_myr":0,"next_step":"next action","notes":"results e.g. reach, open rate"}],
+  "wins":["specific wins — launches, results, completions"],
+  "blockers":[{"owner":"Aisha or Wee Kee","issue":"blocker","needs":"help or decision needed"}],
+  "director_flags":["items needing director decision or awareness"],
+  "team_mood":"Good|Neutral|Needs Attention",
+  "sheet_rows":{
+    "actions":[["${weekLabel}","${date}","owner","action","priority","due","Pending",""]],
+    "campaigns":[["${weekLabel}","name","owner","type","status","budget","due","notes"]],
+    "director":["${weekLabel}","summary","wins","blockers","flags","mood"]
+  }
+}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const text=(data.content||[]).map(b=>b.text||'').join('');
+    const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+    S.result=parsed;
+    (parsed.campaign_updates||[]).forEach(cu=>{
+      const idx=S.campaigns.findIndex(c=>c.name.toLowerCase()===cu.name.toLowerCase());
+      if(idx>=0) S.campaigns[idx]={...S.campaigns[idx],...cu};
+      else S.campaigns.push({...cu,id:String(Date.now()+Math.random())});
+    });
+    renderCampaigns();
+    S.history.unshift({...parsed,ts:Date.now()});
+    renderHistory();
+    renderSummary(parsed);
+    document.querySelectorAll('.content').forEach(e=>e.classList.add('hidden'));
+    document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+    document.getElementById('tab-summary').classList.remove('hidden');
+    document.querySelectorAll('.tab')[1].classList.add('active');
+  }catch(e){showError('Could not process. Check connection or add more detail to the transcript.');}
+  finally{btn.disabled=false;document.getElementById('btn-spinner').classList.add('hidden');document.getElementById('btn-text').textContent='Generate Summary & Actions →';}
+}
+
+function renderSummary(r){
+  let h='';
+  h+=`<div class="card" style="border-left:4px solid var(--ink);">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div style="flex:1;"><div class="card-label">${r.week_label} · ${r.meeting_date}</div>
+      <div style="font-family:var(--serif);font-size:16px;line-height:1.6;">${r.one_line_summary}</div></div>
+      ${r.team_mood?`<span class="chip" style="background:${MC[r.team_mood]}18;color:${MC[r.team_mood]};border:1px solid ${MC[r.team_mood]}40;margin-left:16px;white-space:nowrap;">${r.team_mood}</span>`:''}
+    </div></div>`;
+
+  // Accountability
+  if(r.accountability?.length){
+    const sIcon={Delivered:'✅',Missed:'❌',Partial:'⚠️',Unknown:'❓'};
+    const sBg={Delivered:'#f0fdf4',Missed:'#fef2f2',Partial:'#fffbeb',Unknown:'#f7f5f2'};
+    const sBd={Delivered:'#bbf7d0',Missed:'#fca5a5',Partial:'#fde68a',Unknown:'#ece8e2'};
+    h+=`<div class="card"><div class="card-label">📋 Last Week — Accountability</div>`;
+    r.accountability.forEach(a=>{
+      h+=`<div class="acc-row" style="background:${sBg[a.status]||'#f7f5f2'};border-color:${sBd[a.status]||'#ece8e2'};">
+        <span style="font-size:16px;flex-shrink:0;">${sIcon[a.status]||'❓'}</span>
+        <div style="flex:1;"><div style="font-size:12px;color:var(--ink);">${a.action}</div>
+        ${a.note?`<div style="font-size:11px;color:var(--muted);margin-top:2px;">${a.note}</div>`:''}</div>
+        <span style="font-size:11px;font-weight:600;color:${OC[a.owner]||'#6366f1'};white-space:nowrap;">${a.owner}</span>
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+
+  if(r.wins?.length){
+    h+=`<div class="card" style="background:#f0fdf4;border:1px solid #bbf7d0;">
+      <div class="card-label" style="color:#16a34a;">🏆 Wins This Week</div>
+      ${r.wins.map(w=>`<div style="font-size:13px;color:#166534;margin-bottom:6px;padding-left:12px;border-left:2px solid #86efac;">${w}</div>`).join('')}
+    </div>`;
+  }
+
+  if(r.action_items?.length){
+    h+=`<div class="card"><div class="card-label">✅ This Week's Action Items</div>`;
+    r.action_items.forEach(a=>{
+      const oc=OC[a.owner]||'#6366f1';
+      const init=a.owner==='Aisha'?'AI':a.owner==='Wee Kee'?'WK':'✦';
+      h+=`<div class="action-row">
+        <div class="avatar-sm" style="background:${oc};">${init}</div>
+        <div style="flex:1;"><div style="font-size:13px;margin-bottom:4px;">${a.action}</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="chip" style="background:${PC[a.priority]}18;color:${PC[a.priority]};border:1px solid ${PC[a.priority]}30;font-size:10px;">${a.priority}</span>
+          <span style="font-size:11px;color:${oc};font-weight:600;">${a.owner}</span>
+          ${a.due?`<span style="font-size:11px;color:var(--muted);">Due: ${a.due}</span>`:''}
+        </div></div>
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+
+  if(r.blockers?.length){
+    h+=`<div class="card" style="background:#fffbeb;border:1px solid #fde68a;">
+      <div class="card-label" style="color:#d97706;">⚠ Blockers</div>
+      ${r.blockers.map(b=>`<div style="margin-bottom:12px;padding-left:12px;border-left:2px solid #fcd34d;">
+        <div style="font-size:13px;font-weight:600;color:#78350f;">${b.owner}</div>
+        <div style="font-size:12px;color:#92400e;margin-top:2px;">${b.issue}</div>
+        ${b.needs?`<div style="font-size:11px;color:#a16207;margin-top:3px;">Needs: ${b.needs}</div>`:''}</div>`).join('')}
+    </div>`;
+  }
+
+  if(r.director_flags?.length){
+    h+=`<div class="card" style="background:#fef2f2;border:1px solid #fca5a5;">
+      <div class="card-label" style="color:#dc2626;">🚩 Director — Action Required</div>
+      ${r.director_flags.map(f=>`<div style="font-size:13px;color:#7f1d1d;margin-bottom:6px;padding-left:12px;border-left:2px solid #fca5a5;">${f}</div>`).join('')}
+    </div>`;
+  }
+
+  if(r.sheet_rows){
+    h+=`<div class="card" style="background:var(--ink);border:none;">
+      <div style="font-size:10px;color:var(--rose);letter-spacing:3px;text-transform:uppercase;margin-bottom:14px;">Copy to Google Sheet</div>`;
+    if(r.sheet_rows.actions?.length){
+      h+=`<div style="font-size:10px;color:#6a8ab0;letter-spacing:2px;margin-bottom:6px;">SHEET 1 · ACTIONS</div>`;
+      r.sheet_rows.actions.forEach(row=>{h+=`<div style="background:#ffffff10;border-radius:6px;padding:7px 12px;font-family:monospace;font-size:11px;color:#a0c4f0;margin-bottom:4px;word-break:break-all;">${row.join(' | ')}</div>`;});
+    }
+    if(r.sheet_rows.campaigns?.length){
+      h+=`<div style="font-size:10px;color:#6a8ab0;letter-spacing:2px;margin:10px 0 6px;">SHEET 2 · CAMPAIGNS</div>`;
+      r.sheet_rows.campaigns.forEach(row=>{h+=`<div style="background:#ffffff10;border-radius:6px;padding:7px 12px;font-family:monospace;font-size:11px;color:#a0c4f0;margin-bottom:4px;word-break:break-all;">${row.join(' | ')}</div>`;});
+    }
+    if(r.sheet_rows.director){
+      h+=`<div style="font-size:10px;color:#6a8ab0;letter-spacing:2px;margin:10px 0 6px;">SHEET 3 · DIRECTOR LOG</div>
+        <div style="background:#ffffff10;border-radius:6px;padding:7px 12px;font-family:monospace;font-size:11px;color:#a0c4f0;word-break:break-all;">${r.sheet_rows.director.join(' | ')}</div>`;
+    }
+    h+=`</div>`;
+  }
+
+  document.getElementById('summary-content').innerHTML=h;
+  document.getElementById('summary-content').classList.remove('hidden');
+  document.getElementById('summary-empty').classList.add('hidden');
+}
+
+function renderCampaigns(){
+  const active=S.campaigns.filter(c=>!['Completed','On Hold'].includes(c.status)).length;
+  const done=S.campaigns.filter(c=>c.status==='Completed').length;
+  document.getElementById('kpi-active').textContent=active;
+  document.getElementById('kpi-done').textContent=done;
+  document.getElementById('kpi-total').textContent=S.campaigns.length;
+  const list=document.getElementById('campaign-list');
+  if(!S.campaigns.length){
+    list.innerHTML=`<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">No campaigns yet</div><div class="empty-sub">Campaigns mentioned in the transcript will appear here automatically after processing.</div></div>`;
+    return;
+  }
+  const order=['In Progress','Live','Planning','Review','On Hold','Completed'];
+  const groups={};order.forEach(s=>{groups[s]=[];});
+  S.campaigns.forEach(c=>{(groups[c.status]||groups['Planning']).push(c);});
+  let h='';
+  order.forEach(status=>{
+    const cams=groups[status];if(!cams.length)return;
+    h+=`<div style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span class="status-dot" style="background:${SC[status]};"></span>
+        <span style="font-size:11px;font-weight:600;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">${status}</span>
+        <span style="font-size:11px;color:var(--border);">(${cams.length})</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;">`;
+    cams.forEach(c=>{
+      h+=`<div class="campaign-card" style="border-top-color:${SC[c.status]||'#94a3b8'};">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <div style="font-size:13px;font-weight:600;">${c.name}</div>
+          <button onclick="removeCampaign('${c.id}')" style="background:none;border:none;color:var(--border);cursor:pointer;font-size:16px;padding:0;line-height:1;">×</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+          <span style="color:${OC[c.owner]||'#6366f1'};font-weight:600;">${c.owner}</span>
+          ${c.type?` · ${c.type}`:''}
+          ${c.budget_myr>0?` · RM ${Number(c.budget_myr).toLocaleString()}`:''}
+        </div>
+        ${c.next_step?`<div style="font-size:11px;color:var(--muted);background:var(--ground);border-radius:6px;padding:5px 8px;margin-bottom:8px;">→ ${c.next_step}</div>`:''}
+        ${c.notes&&c.notes!==c.next_step?`<div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-style:italic;">${c.notes}</div>`:''}
+        <select onchange="updateCampaign('${c.id}',this.value)" style="font-size:11px;padding:5px 8px;width:100%;cursor:pointer;">
+          ${['Planning','In Progress','Live','Review','Completed','On Hold'].map(s=>`<option ${s===c.status?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>`;
+    });
+    h+=`</div></div>`;
+  });
+  list.innerHTML=h;
+}
+
+function addCampaign(){
+  const name=document.getElementById('c-name').value.trim();if(!name)return;
+  S.campaigns.push({id:String(Date.now()),name,owner:document.getElementById('c-owner').value,type:document.getElementById('c-type').value,status:document.getElementById('c-status').value,budget_myr:parseFloat(document.getElementById('c-budget').value)||0,next_step:document.getElementById('c-notes').value,notes:document.getElementById('c-notes').value});
+  ['c-name','c-due','c-budget','c-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('add-form').classList.add('hidden');
+  renderCampaigns();
+}
+function updateCampaign(id,status){const c=S.campaigns.find(c=>c.id===id);if(c){c.status=status;renderCampaigns();}}
+function removeCampaign(id){S.campaigns=S.campaigns.filter(c=>c.id!==id);renderCampaigns();}
+
+function renderHistory(){
+  const list=document.getElementById('history-list');
+  const empty=document.getElementById('history-empty');
+  if(!S.history.length){empty.classList.remove('hidden');list.innerHTML='';return;}
+  empty.classList.add('hidden');
+  list.innerHTML=S.history.map((h,i)=>`
+    <div class="history-item" onclick="viewHistory(${i})">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="font-weight:600;font-size:13px;">${h.week_label} · ${h.meeting_date}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          ${h.team_mood?`<span class="chip" style="background:${MC[h.team_mood]}18;color:${MC[h.team_mood]};border:1px solid ${MC[h.team_mood]}30;font-size:10px;">${h.team_mood}</span>`:''}
+          <span class="chip" style="background:var(--ground);color:var(--muted);font-size:10px;">${h.action_items?.length||0} actions</span>
+          ${h.accountability?.length?`<span class="chip" style="background:var(--ground);color:var(--muted);font-size:10px;">${h.accountability.filter(a=>a.status==='Delivered').length}/${h.accountability.length} delivered</span>`:''}
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;">${h.one_line_summary}</div>
+      ${h.director_flags?.length?`<div style="margin-top:6px;font-size:11px;color:#dc2626;">🚩 ${h.director_flags[0]}</div>`:''}
+    </div>`).join('');
+}
+function viewHistory(i){
+  S.result=S.history[i];renderSummary(S.result);
+  document.querySelectorAll('.content').forEach(e=>e.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-summary').classList.remove('hidden');
+  document.querySelectorAll('.tab')[1].classList.add('active');
+}
+function showError(msg){const el=document.getElementById('record-error');el.textContent='⚠ '+msg;el.classList.remove('hidden');}
+function hideError(){document.getElementById('record-error').classList.add('hidden');}
+</script>
+</body>
+</html>
