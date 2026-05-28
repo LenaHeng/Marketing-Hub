@@ -312,11 +312,48 @@ Return ONLY valid JSON, no markdown:
   }
 }`;
 
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
-    const data=await res.json();
+  const callAPI = async (attempt) => {
+    document.getElementById('btn-text').textContent = attempt > 1 ? `Retrying (attempt ${attempt}/3)...` : 'Analysing transcript...';
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1500, messages:[{role:'user',content:prompt}]})
+    });
+    if(res.status === 503 || res.status === 529 || res.status === 502) {
+      throw new Error('SERVER_BUSY');
+    }
+    if(res.status === 401) throw new Error('AUTH');
+    if(!res.ok) throw new Error(`HTTP_${res.status}`);
+    return res.json();
+  };
+
+  try {
+    let data, lastErr;
+    for(let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        if(attempt > 1) await new Promise(r => setTimeout(r, 3000));
+        data = await callAPI(attempt);
+        break;
+      } catch(e) {
+        lastErr = e;
+        if(e.message !== 'SERVER_BUSY') break;
+      }
+    }
+    if(!data) {
+      if(lastErr?.message === 'SERVER_BUSY') {
+        showError('Claude API is busy right now. Please wait 1 minute and try again.');
+      } else if(lastErr?.message === 'AUTH') {
+        showError('API authentication error. Please contact your administrator.');
+      } else {
+        showError(`Error: ${lastErr?.message || 'Unknown'}. Check your internet and try again.`);
+      }
+      return;
+    }
     const text=(data.content||[]).map(b=>b.text||'').join('');
-    const parsed=JSON.parse(text.replace(/```json|```/g,'').trim());
+    if(!text) { showError('Empty response from API. Please try again.'); return; }
+    let parsed;
+    try { parsed = JSON.parse(text.replace(/```json|```/g,'').trim()); }
+    catch(e) { showError('Could not read AI response. Try again or shorten the transcript.'); return; }
     S.result=parsed;
     (parsed.campaign_updates||[]).forEach(cu=>{
       const idx=S.campaigns.findIndex(c=>c.name.toLowerCase()===cu.name.toLowerCase());
@@ -331,8 +368,13 @@ Return ONLY valid JSON, no markdown:
     document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
     document.getElementById('tab-summary').classList.remove('hidden');
     document.querySelectorAll('.tab')[1].classList.add('active');
-  }catch(e){showError('Could not process. Check connection or add more detail to the transcript.');}
-  finally{btn.disabled=false;document.getElementById('btn-spinner').classList.add('hidden');document.getElementById('btn-text').textContent='Generate Summary & Actions →';}
+  } catch(e) {
+    showError('Network error — check your internet connection and try again.');
+  } finally {
+    btn.disabled=false;
+    document.getElementById('btn-spinner').classList.add('hidden');
+    document.getElementById('btn-text').textContent='Generate Summary & Actions →';
+  }
 }
 
 function renderSummary(r){
